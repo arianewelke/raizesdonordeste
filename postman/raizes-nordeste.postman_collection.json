@@ -10,7 +10,7 @@
       "name": "login",
       "item": [
         {
-          "name": "body-vazio",
+          "name": "T02 - body-vazio",
           "request": {
             "auth": {
               "type": "noauth"
@@ -19,7 +19,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "",
+              "raw": "{\r\n    \r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -42,7 +42,7 @@
           "response": []
         },
         {
-          "name": "login-sucesso",
+          "name": "T01 - login-teste-sucesso",
           "event": [
             {
               "listen": "test",
@@ -51,21 +51,28 @@
                   "const json = pm.response.json();\r",
                   "pm.environment.set(\"token\", json.accessToken);"
                 ],
-                "type": "text/javascript",
                 "packages": {},
-                "requests": {}
+                "requests": {},
+                "type": "text/javascript"
               }
             }
           ],
           "request": {
             "auth": {
-              "type": "noauth"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"mariaoliv@exemplo.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
+              "raw": "{\r\n  \"email\": \"mariaoliv.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -88,7 +95,7 @@
           "response": []
         },
         {
-          "name": "senha-invalida",
+          "name": "T03 - senha-invalida",
           "request": {
             "auth": {
               "type": "noauth"
@@ -120,7 +127,7 @@
           "response": []
         },
         {
-          "name": "email-invalido",
+          "name": "T04 - email-invalido",
           "request": {
             "auth": {
               "type": "noauth"
@@ -129,7 +136,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"mariaolivexemplo\",\r\n  \"senha\": \"Senha@123\"\r\n}",
+              "raw": "{\r\n  \"email\": \"mariana@exemplo.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -152,7 +159,7 @@
           "response": []
         },
         {
-          "name": "me-sem-token",
+          "name": "T05 - me-sem-token",
           "request": {
             "auth": {
               "type": "noauth"
@@ -175,7 +182,7 @@
           "response": []
         },
         {
-          "name": "me-com-token",
+          "name": "T06 - me-com-token",
           "request": {
             "auth": {
               "type": "bearer",
@@ -203,6 +210,112 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "T07 - login-sucesso-gerente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "pm.environment.set(\"token\", json.accessToken);"
+                ],
+                "packages": {},
+                "requests": {},
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"gerente@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T08 - login-sucesso-cliente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();\r",
+                  "pm.environment.set(\"token\", json.accessToken);"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"cliente@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -213,13 +326,20 @@
           "name": "T01 - Cadastro válido",
           "request": {
             "auth": {
-              "type": "noauth"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0hs5}}",
+                  "type": "string"
+                }
+              ]
             },
             "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"nome\": \"Maria Oliveira\",\r\n  \"email\": \"mariaoliv@exemplo.com\",\r\n  \"senha\": \"Senha@123\",\r\n  \"consentimentoLgpd\": true\r\n}",
+              "raw": "{\r\n  \"nome\": \"Marcos Oliveira\",\r\n  \"email\": \"marcos_oliveira@exemplo.com\",\r\n  \"senha\": \"Senha@123\",\r\n  \"consentimentoLgpd\": true\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -396,6 +516,311 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "unidades",
+      "item": [
+        {
+          "name": "T01 - unidades-sucesso",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T02 - cardapio-1-sucesso",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/cardapio",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "cardapio"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T05 - cardapio-erro",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/99/cardapio",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "99",
+                "cardapio"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T06 - acesso-gerente-estoque-sucesso",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0t51}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T03 - cardapio-2-sucesso",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/2/cardapio",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "2",
+                "cardapio"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T04 - cardapio-3-sucesso",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/3/cardapio",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "3",
+                "cardapio"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T07 - acesso-cliente-estoque-negado",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0u48}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T08 - unidades-sem-token",
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          },
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0qmn}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": ""
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -429,6 +854,18 @@
     },
     {
       "key": "json_web_token_0hs5",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0qmn",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0u48",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0t51",
       "secret": true
     }
   ]
