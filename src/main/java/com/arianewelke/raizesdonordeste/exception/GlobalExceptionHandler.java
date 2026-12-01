@@ -17,7 +17,7 @@ import java.util.List;
 public class GlobalExceptionHandler {
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ErroResponse> handleException(ApiException ex, HttpServletRequest request ) {
-        ErroResponse body = ErroResponse.of(ex.getCodigo(), ex.getMessage(), List.of(), request.getRequestURI());
+        ErroResponse body = ErroResponse.of(ex.getCodigo(), ex.getMessage(), ex.getDetalhes(), request.getRequestURI());
         return ResponseEntity.status(ex.getStatus()).body(body);
     }
 
@@ -35,7 +35,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErroResponse> handleJsonInvalido(HttpMessageNotReadableException ex, HttpServletRequest request) {
         ErroResponse body = ErroResponse.of("REQUISICAO_INVALIDA",
                 "Corpo da requisição ausente ou com JSON malformado.", List.of(), request.getRequestURI());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(body);
+        return ResponseEntity.status(422).body(body);
     }
 
     @ExceptionHandler(AccessDeniedException.class)
