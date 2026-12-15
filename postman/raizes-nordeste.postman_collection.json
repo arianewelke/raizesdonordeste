@@ -217,13 +217,11 @@
             {
               "listen": "test",
               "script": {
+                "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();\r",
+                  "const json = pm.response.json();",
                   "pm.environment.set(\"token\", json.accessToken);"
-                ],
-                "packages": {},
-                "requests": {},
-                "type": "text/javascript"
+                ]
               }
             }
           ],
@@ -233,7 +231,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0qmn}}",
+                  "value": "{{json_web_token_05z1}}",
                   "type": "string"
                 }
               ]
@@ -284,7 +282,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0ef5}}",
+                  "value": "{{json_web_token_07ii}}",
                   "type": "string"
                 }
               ]
@@ -316,6 +314,57 @@
           "response": []
         },
         {
+          "name": "T08 - login-sucesso-cliente-2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set(\"token\", json.accessToken);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_06td}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"nome\": \"Marcos Oliveira\",\r\n  \"email\": \"marcos_oliveira@exemplo.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "T09 - login-sucesso-cozinha",
           "request": {
             "auth": {
@@ -323,7 +372,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0kak}}",
+                  "value": "{{json_web_token_0l3s}}",
                   "type": "string"
                 }
               ]
@@ -333,6 +382,45 @@
             "body": {
               "mode": "raw",
               "raw": "{\r\n  \"email\": \"cozinha@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/auth/login",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T09 - login-sucesso-atendente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_05a5}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"email\": \"atendente@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -363,14 +451,7 @@
           "name": "T01 - Cadastro válido",
           "request": {
             "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0hs5}}",
-                  "type": "string"
-                }
-              ]
+              "type": "noauth"
             },
             "method": "POST",
             "header": [],
@@ -1123,13 +1204,10 @@
             {
               "listen": "test",
               "script": {
-                "exec": [
-                  "const json = pm.response.json();\r",
-                  "pm.environment.set(\"token\", json.accessToken);"
-                ],
                 "type": "text/javascript",
-                "packages": {},
-                "requests": {}
+                "exec": [
+                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().pedidoId);"
+                ]
               }
             }
           ],
@@ -1139,7 +1217,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0t5v}}",
+                  "value": "{{json_web_token_0nss}}",
                   "type": "string"
                 }
               ]
@@ -1148,7 +1226,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 3, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
+              "raw": "{ \r\n    \"unidadeId\": 2, \r\n    \"canalPedido\": \"TOTEM\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1476,6 +1554,657 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "T15-listar-pedido-id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0nss}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/8",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "8"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T16-listar-total-pedido-gerente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_18lw}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T20-listar-total-pedido-cliente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0nss}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T17-listar-pedido-filtro-canalPedido",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0nss}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos?canalPedido=APP",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "canalPedido",
+                  "value": "APP"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T18-listar-pedido-filtro-status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0nss}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos?&status=CONFIRMADO",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "",
+                  "value": ""
+                },
+                {
+                  "key": "status",
+                  "value": "CONFIRMADO"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T19-listar-pedido-filtro-invalido",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0nss}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos?canalPedido=XYZ",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos"
+              ],
+              "query": [
+                {
+                  "key": "canalPedido",
+                  "value": "XYZ"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T20-cozinha-alterar-EM-PREPARO",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI3IiwiZXhwIjoxNzk3MzA4NDQ0LCJpYXQiOjE3OTczMDQ4NDQsInBlcmZpbCI6IkNPWklOSEEifQ.HTWTiubUE30Vdtka8jdE2jHqNPueQJEl6PSGkctPBAs",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T25-alterar-EM-PREPARO-PRONTO-falha",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0idj}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"PRONTO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/5/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "5",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T26-alterar-STATUS-falha",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_18lw}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/7/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "7",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T21-cozinha-alterar-PRONTO",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_18lw}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"PRONTO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T22-cozinha-alterar-RETIRADO-negado",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_18lw}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T23-cozinha-alterar-RETIRADO-negado Copy",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI3IiwiZXhwIjoxNzk3MzA4NDQ0LCJpYXQiOjE3OTczMDQ4NDQsInBlcmZpbCI6IkNPWklOSEEifQ.HTWTiubUE30Vdtka8jdE2jHqNPueQJEl6PSGkctPBAs",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T27-acesso-negado-cliente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI3IiwiZXhwIjoxNzk3MzA4NDQ0LCJpYXQiOjE3OTczMDQ4NDQsInBlcmZpbCI6IkNPWklOSEEifQ.HTWTiubUE30Vdtka8jdE2jHqNPueQJEl6PSGkctPBAs",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T24-ATENDENTE-alterar-RETIRADO-sucesso",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0idj}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T28-pedido-cancelado",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0idj}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T28-pedido-cancelado Copy",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0idj}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/pedidos/6/status",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "pedidos",
+                "6",
+                "status"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     },
@@ -1501,7 +2230,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_02lj}}",
+                  "value": "{{json_web_token_0nss}}",
                   "type": "string"
                 }
               ]
@@ -1510,7 +2239,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": {{pedidoId}}, \r\n    \"chaveIdempotencia\": \"001\" \r\n}",
+              "raw": "{ \r\n    \"pedidoId\": {{pedidoId}}, \r\n    \"chaveIdempotencia\": \"002\",\r\n    \"simulacao\": \"RECUSAR\" \r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1539,7 +2268,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI1IiwiZXhwIjoxNzk3MzAwNzEzLCJpYXQiOjE3OTcyOTcxMTMsInBlcmZpbCI6IkNMSUVOVEUifQ.Uk2Eynpa32TYy3YVYzFABIobyCnIAMT7Jy32F6x_uhU",
+                  "value": "{{json_web_token_02lj}}",
                   "type": "string"
                 }
               ]
@@ -1548,7 +2277,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 5, \r\n    \"chaveIdempotencia\": \"k3\"\r\n}",
+              "raw": "{ \r\n    \"pedidoId\": 5, \r\n    \"chaveIdempotencia\": \"k2\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1577,7 +2306,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI1IiwiZXhwIjoxNzk3MzAwNzEzLCJpYXQiOjE3OTcyOTcxMTMsInBlcmZpbCI6IkNMSUVOVEUifQ.Uk2Eynpa32TYy3YVYzFABIobyCnIAMT7Jy32F6x_uhU",
+                  "value": "{{json_web_token_0nss}}",
                   "type": "string"
                 }
               ]
@@ -1586,7 +2315,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 5, \r\n    \"chaveIdempotencia\": \"k3\"\r\n}",
+              "raw": "{ \r\n    \"pedidoId\": 5, \r\n    \"chaveIdempotencia\": \"k2\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1615,7 +2344,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI1IiwiZXhwIjoxNzk3MzAwNzEzLCJpYXQiOjE3OTcyOTcxMTMsInBlcmZpbCI6IkNMSUVOVEUifQ.Uk2Eynpa32TYy3YVYzFABIobyCnIAMT7Jy32F6x_uhU",
+                  "value": "{{json_web_token_0nss}}",
                   "type": "string"
                 }
               ]
@@ -1624,7 +2353,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 5, \r\n    \"chaveIdempotencia\": \"k3\"\r\n}",
+              "raw": "{ \r\n    \"pedidoId\": 7, \r\n    \"chaveIdempotencia\": \"k6\",\r\n    \"simulacao\": \"TIMEOUT\"\r\n\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1653,7 +2382,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI1IiwiZXhwIjoxNzk3MzAwNzEzLCJpYXQiOjE3OTcyOTcxMTMsInBlcmZpbCI6IkNMSUVOVEUifQ.Uk2Eynpa32TYy3YVYzFABIobyCnIAMT7Jy32F6x_uhU",
+                  "value": "{{json_web_token_0nss}}",
                   "type": "string"
                 }
               ]
@@ -1662,7 +2391,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 5, \r\n    \"chaveIdempotencia\": \"k3\"\r\n}",
+              "raw": "{ \r\n    \"pedidoId\": 7, \r\n    \"chaveIdempotencia\": \"k7\",\r\n    \"simulacao\": \"TIMEOUT\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1765,6 +2494,42 @@
     },
     {
       "key": "json_web_token_02lj",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_07ii",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0nss",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_144r",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_05z1",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_06td",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0l3s",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_05a5",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_18lw",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0idj",
       "secret": true
     }
   ]
