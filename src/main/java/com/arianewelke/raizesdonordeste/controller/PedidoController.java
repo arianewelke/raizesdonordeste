@@ -23,7 +23,7 @@ public class PedidoController {
     private final PedidoService pedidoService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('CLIENTE','GERENTE')")
+    @PreAuthorize("hasAnyRole('CLIENTE','GERENTE', 'ATENDENTE')")
     public ResponseEntity<PedidoResponse> criar(@Valid @RequestBody PedidoCriacaoRequest request,
                                                 @AuthenticationPrincipal Jwt jwt) {
         PedidoResponse resposta = pedidoService.criar(request, Long.valueOf(jwt.getSubject()));
