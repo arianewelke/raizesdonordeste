@@ -9,6 +9,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.List;
 
@@ -51,6 +52,14 @@ public class GlobalExceptionHandler {
         ErroResponse body = ErroResponse.of("ERRO_INTERNO",
                 "Ocorreu um erro inesperado.", List.of(), request.getRequestURI());
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+    }
 
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroResponse> handleTipoInvalido(MethodArgumentTypeMismatchException ex,
+                                                           HttpServletRequest request) {
+        DetalheErro detalhe = new DetalheErro(ex.getName(), "Valor inválido: " + ex.getValue());
+        ErroResponse body = ErroResponse.of("VALIDACAO_INVALIDA", "Parâmetro com valor inválido.",
+                List.of(detalhe), request.getRequestURI());
+        return ResponseEntity.status(422).body(body);
     }
 }
