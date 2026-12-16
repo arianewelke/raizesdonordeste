@@ -55,7 +55,7 @@ public class PedidoController {
     public PedidoResponse avancarStatus(@PathVariable Long id,
                                         @Valid @RequestBody StatusRequest request,
                                         @AuthenticationPrincipal Jwt jwt) {
-        return pedidoService.avancarStatus(id, request.status(), perfilDe(jwt));
+        return pedidoService.avancarStatus(id, request.status(), Long.valueOf(jwt.getSubject()), perfilDe(jwt));
     }
 
     @PostMapping("/{id}/cancelamento")

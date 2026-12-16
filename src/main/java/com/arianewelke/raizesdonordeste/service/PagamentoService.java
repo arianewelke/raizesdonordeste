@@ -30,6 +30,7 @@ public class PagamentoService {
     private final PagamentoRepository pagamentoRepository;
     private final EstoqueRepository estoqueRepository;
     private final PagamentoGateway pagamentoGateway;
+    private final AuditoriaService auditoriaService;
 
     @Transactional(noRollbackFor = ApiException.class)
     public PagamentoResponse pagar(PagamentoRequest request, Long usuarioId) {
@@ -79,6 +80,9 @@ public class PagamentoService {
         }
 
         pagamentoRepository.save(pagamento);
+        auditoriaService.registrar(usuarioId, "PAGAMENTO_" + pagamento.getStatus(), "PAGAMENTO",
+                pagamento.getPagamentoId(), null,
+                "pedidoId=" + pedido.getPedidoId() + ", valor=" + pagamento.getValor());
         return resultadoDe(pagamento);
     }
 

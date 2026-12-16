@@ -34,6 +34,7 @@ public class PedidoService {
     private final ProdutoRepository produtoRepository;
     private final EstoqueRepository estoqueRepository;
     private final UsuarioRepository usuarioRepository;
+    private final AuditoriaService auditoriaService;
 
     @Transactional
     public PedidoResponse criar(PedidoCriacaoRequest request, Long usuarioId) {
@@ -105,7 +106,10 @@ public class PedidoService {
         }
         pedido.setTotal(total);
 
-        return PedidoResponse.de(pedidoRepository.save(pedido));
+        Pedido salvo = pedidoRepository.save(pedido);
+        auditoriaService.registrar(usuarioId, "CRIAR_PEDIDO", "PEDIDO", salvo.getPedidoId(), null,
+                "status=" + salvo.getStatus() + ", canal=" + salvo.getCanalPedido() + ", total=" + salvo.getTotal());
+        return PedidoResponse.de(salvo);
     }
 
     @Transactional(readOnly = true)
@@ -126,7 +130,7 @@ public class PedidoService {
     }
 
     @Transactional
-    public PedidoResponse avancarStatus(Long id, StatusPedido destino, UsuarioPerfil perfil) {
+    public PedidoResponse avancarStatus(Long id, StatusPedido destino, Long usuarioId, UsuarioPerfil perfil) {
         Pedido pedido = pedidoRepository.findByIdParaAtualizar(id)
                 .orElseThrow(this::pedidoNaoEncontrado);
 
@@ -140,6 +144,10 @@ public class PedidoService {
                     "Seu perfil não pode registrar a passagem para " + destino + ".");
         }
         pedido.setStatus(destino);
+        StatusPedido anterior = pedido.getStatus();
+        pedido.setStatus(destino);
+        auditoriaService.registrar(usuarioId, "ALTERAR_STATUS", "PEDIDO", pedido.getPedidoId(),
+                "status=" + anterior, "status=" + destino);
         return PedidoResponse.de(pedido);
     }
 
@@ -161,6 +169,7 @@ public class PedidoService {
         Map<Long, Estoque> estoques = estoqueRepository
                 .findParaReserva(pedido.getUnidade().getUnidadeId(), produtoIds).stream()
                 .collect(Collectors.toMap(e -> e.getProduto().getProdutoId(), e -> e));
+        StatusPedido anterior = pedido.getStatus();
 
         for (ItemPedido item : pedido.getItens()) {
             Estoque estoque = estoques.get(item.getProduto().getProdutoId());
@@ -171,6 +180,8 @@ public class PedidoService {
             }
         }
         pedido.setStatus(StatusPedido.CANCELADO);
+        auditoriaService.registrar(usuarioId, "CANCELAR_PEDIDO", "PEDIDO", pedido.getPedidoId(),
+                "status=" + anterior, jaPago ? "status=CANCELADO, estorno simulado" : "status=CANCELADO");
         return PedidoResponse.de(pedido);
     }
 
