@@ -7,7 +7,7 @@
   },
   "item": [
     {
-      "name": "login",
+      "name": "Login",
       "item": [
         {
           "name": "T02 - body-vazio",
@@ -282,7 +282,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_07ii}}",
+                  "value": "{{json_web_token_0vb0}}",
                   "type": "string"
                 }
               ]
@@ -372,7 +372,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0l3s}}",
+                  "value": "{{json_web_token_00vp}}",
                   "type": "string"
                 }
               ]
@@ -445,7 +445,7 @@
       ]
     },
     {
-      "name": "Usuarios",
+      "name": "Usuario-cadastro",
       "item": [
         {
           "name": "T01 - Cadastro válido",
@@ -636,7 +636,7 @@
       ]
     },
     {
-      "name": "unidades",
+      "name": "Unidades",
       "item": [
         {
           "name": "T01 - unidades-sucesso",
@@ -2054,7 +2054,7 @@
               "bearer": [
                 {
                   "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI3IiwiZXhwIjoxNzk3MzA4NDQ0LCJpYXQiOjE3OTczMDQ4NDQsInBlcmZpbCI6IkNPWklOSEEifQ.HTWTiubUE30Vdtka8jdE2jHqNPueQJEl6PSGkctPBAs",
+                  "value": "{{json_web_token_0sry}}",
                   "type": "string"
                 }
               ]
@@ -2139,11 +2139,11 @@
                 }
               ]
             },
-            "method": "PATCH",
+            "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
+              "raw": "",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2151,7 +2151,7 @@
               }
             },
             "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
+              "raw": "http://localhost:8080/pedidos/8/cancelamento",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -2159,8 +2159,8 @@
               "port": "8080",
               "path": [
                 "pedidos",
-                "6",
-                "status"
+                "8",
+                "cancelamento"
               ]
             }
           },
@@ -2179,11 +2179,11 @@
                 }
               ]
             },
-            "method": "PATCH",
+            "method": "POST",
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
+              "raw": "",
               "options": {
                 "raw": {
                   "language": "json"
@@ -2191,7 +2191,7 @@
               }
             },
             "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
+              "raw": "http://localhost:8080/pedidos/5/cancelamento",
               "protocol": "http",
               "host": [
                 "localhost"
@@ -2199,8 +2199,8 @@
               "port": "8080",
               "path": [
                 "pedidos",
-                "6",
-                "status"
+                "5",
+                "cancelamento"
               ]
             }
           },
@@ -2413,6 +2413,265 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "Estoque",
+      "item": [
+        {
+          "name": "T01-reposicao-sucesso",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0oke}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"Reposição\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T02-reposicao-motivo-vazio",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0oke}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T03-id-inexistente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0oke}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"Reposição\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque/10",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "10"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T04-acesso-negado-cliente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_0rr8}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"Reposição\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T05-estoque-insuficiente",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{json_web_token_00vp}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"tipo\":\"SAIDA\",\r\n    \"quantidade\":50,\r\n    \"motivo\":\"Reposição\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "http://localhost:8080/unidades/1/estoque/1",
+              "protocol": "http",
+              "host": [
+                "localhost"
+              ],
+              "port": "8080",
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Auditoria",
+      "item": [
+        {
+          "name": "T01-listar-auditoria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T02-listar-auditoria-cancelados",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T03-auditoria-cozinha-negado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "T04-auditoria-acesso-negado-sem-token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": ""
+            }
+          },
+          "response": []
+        }
+      ]
     }
   ],
   "event": [
@@ -2530,6 +2789,26 @@
     },
     {
       "key": "json_web_token_0idj",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_00vp",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0sry",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0vb0",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0oke",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0rr8",
       "secret": true
     }
   ]
