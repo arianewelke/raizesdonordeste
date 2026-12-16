@@ -1,12 +1,13 @@
 package com.arianewelke.raizesdonordeste.controller;
 
-import com.arianewelke.raizesdonordeste.model.dto.CardapioItemResponse;
-import com.arianewelke.raizesdonordeste.model.dto.EstoqueResponse;
-import com.arianewelke.raizesdonordeste.model.dto.PaginaResponse;
-import com.arianewelke.raizesdonordeste.model.dto.UnidadeResponse;
+import com.arianewelke.raizesdonordeste.model.dto.*;
+import com.arianewelke.raizesdonordeste.service.EstoqueService;
 import com.arianewelke.raizesdonordeste.service.UnidadeService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -17,6 +18,7 @@ import java.util.List;
 public class UnidadeController {
 
     private final UnidadeService unidadeService;
+    private final EstoqueService estoqueService;
 
     @GetMapping
     public PaginaResponse<UnidadeResponse> listar(@RequestParam(defaultValue = "1") int page,
@@ -35,5 +37,14 @@ public class UnidadeController {
     @PreAuthorize("hasAnyRole('COZINHA','GERENTE')")
     public List<EstoqueResponse> estoque(@PathVariable Long id) {
         return unidadeService.estoque(id);
+    }
+
+    @PatchMapping("/{unidadeId}/estoque/{produtoId}")
+    @PreAuthorize("hasAnyRole('COZINHA','GERENTE')")
+    public EstoqueResponse ajustarEstoque(@PathVariable Long unidadeId,
+                                          @PathVariable Long produtoId,
+                                          @Valid @RequestBody AjusteEstoqueRequest request,
+                                          @AuthenticationPrincipal Jwt jwt) {
+        return estoqueService.ajustar(unidadeId, produtoId, request, Long.valueOf(jwt.getSubject()));
     }
 }
