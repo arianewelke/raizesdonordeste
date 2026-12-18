@@ -1,4 +1,11 @@
 package com.arianewelke.raizesdonordeste.exception;
 
-public record DetalheErro(String field, String issue) {
-}
+import io.swagger.v3.oas.annotations.media.Schema;
+
+public record DetalheErro(
+        @Schema(description = "Campo relacionado ao erro")
+        String field,
+
+        @Schema(description = "Descrição do problema encontrado")
+        String issue
+) {}
