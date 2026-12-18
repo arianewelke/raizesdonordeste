@@ -1,6 +1,7 @@
 package com.arianewelke.raizesdonordeste.model.dto;
 
 import com.arianewelke.raizesdonordeste.entity.CanalPedido;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
@@ -10,9 +11,11 @@ import java.util.List;
 
 public record PedidoCriacaoRequest(
         @NotNull(message = "A unidade é obrigatória.")
+        @Schema(example = "1")
         Long unidadeId,
 
         @NotNull(message = "O canal do pedido é obrigatório.")
+        @Schema(example = "APP")
         CanalPedido canalPedido,
 
         @NotEmpty(message = "O pedido deve ter ao menos um item.")
