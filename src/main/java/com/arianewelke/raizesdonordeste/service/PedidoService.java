@@ -143,11 +143,16 @@ public class PedidoService {
             throw new ApiException(HttpStatus.FORBIDDEN, "ACESSO_NEGADO",
                     "Seu perfil não pode registrar a passagem para " + destino + ".");
         }
-        pedido.setStatus(destino);
         StatusPedido anterior = pedido.getStatus();
         pedido.setStatus(destino);
-        auditoriaService.registrar(usuarioId, "ALTERAR_STATUS", "PEDIDO", pedido.getPedidoId(),
-                "status=" + anterior, "status=" + destino);
+        auditoriaService.registrar(
+                usuarioId,
+                "ALTERAR_STATUS",
+                "PEDIDO",
+                pedido.getPedidoId(),
+                "status=" + anterior,
+                "status=" + destino
+        );
         return PedidoResponse.de(pedido);
     }
 
