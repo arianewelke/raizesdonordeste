@@ -75,6 +75,8 @@ public class UnidadeController {
                     content = @Content(schema = @Schema(implementation = ErroResponse.class))
             )
     })
+    @Erro404
+    @Erro422
     @GetMapping("/{id}/estoque")
     @PreAuthorize("hasAnyRole('COZINHA','GERENTE')")
     public List<EstoqueResponse> estoque(

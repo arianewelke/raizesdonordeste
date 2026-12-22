@@ -1,10 +1,15 @@
 package com.arianewelke.raizesdonordeste.controller;
 
+import com.arianewelke.raizesdonordeste.config.swagger.Erro403;
+import com.arianewelke.raizesdonordeste.exception.ErroResponse;
 import com.arianewelke.raizesdonordeste.model.dto.AuditoriaResponse;
 import com.arianewelke.raizesdonordeste.model.dto.PaginaResponse;
 import com.arianewelke.raizesdonordeste.service.AuditoriaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,9 +33,29 @@ public class AuditoriaController {
     @ApiResponses({
             @ApiResponse(
                     responseCode = "200",
-                    description = "Página de registros de auditoria"
-            )
-    })
+                    description = "Página de registros de auditoria",
+            content = @Content(
+            mediaType = "application/json",
+    schema = @Schema(implementation = ErroResponse.class),
+    examples = @ExampleObject(
+            name = "ValidacaoInvalida",
+            value = """
+                {
+                   "id": 2,
+                   "usuarioId": 7,
+                   "acao": "AJUSTE_ESTOQUE",
+                   "entidade": "ESTOQUE",
+                    "entidadeId": 1,
+                    "valorAntes": "saldoFisico=39",
+                    "valorDepois": "saldoFisico=49, tipo=ENTRADA, motivo=Reposição",
+                    "criadoEm": "2026-12-15T23:01:33"
+                }
+                """
+    )
+                    )
+                            )
+})
+    @Erro403
     @GetMapping
     @PreAuthorize("hasRole('GERENTE')")
     public PaginaResponse<AuditoriaResponse> listar(
