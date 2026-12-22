@@ -1,0 +1,33 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: raizes-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: raizes_nordeste
+      MYSQL_ROOT_PASSWORD: ${RAIZES_DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${RAIZES_DB_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    container_name: raizes-api
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      DB_USER: root
+      RAIZES_DB_PASSWORD: ${RAIZES_DB_PASSWORD}
+      RAIZES_JWT_SECRET: ${RAIZES_JWT_SECRET}
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/raizes_nordeste
+    ports:
+      - "8080:8080"
+
+volumes:
+  mysql_data:
