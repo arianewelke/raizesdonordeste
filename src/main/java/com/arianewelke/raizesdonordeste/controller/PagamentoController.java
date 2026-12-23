@@ -45,6 +45,26 @@ public class PagamentoController {
                             schema = @Schema(implementation = ErroResponse.class),
                             examples = @ExampleObject(value = ExemplosErro.PAGAMENTO_JA_REALIZADO))),
             @ApiResponse(
+                    responseCode = "422",
+                    description = "Pagamento recusado pelo gateway mock",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = ErroResponse.class),
+                            examples = @ExampleObject(
+                                    name = "Pagamento recusado",
+                                    value = """
+                {
+                  "error": "PAGAMENTO_RECUSADO",
+                  "message": "O pagamento foi recusado pelo gateway.",
+                  "details": [],
+                  "timestamp": "2026-12-16T12:00:00Z",
+                  "path": "/pagamentos"
+                }
+                """
+                            )
+                    )
+            ),
+            @ApiResponse(
                     responseCode = "504",
                     description = "Gateway de pagamento sem resposta",
                     content = @Content(
@@ -67,7 +87,6 @@ public class PagamentoController {
     @Erro401
     @Erro403
     @Erro404
-    @Erro422
     @PostMapping
     @PreAuthorize("hasAnyRole('CLIENTE','ATENDENTE','GERENTE')")
     public ResponseEntity<PagamentoResponse> pagar(@Valid @RequestBody PagamentoRequest request,
