@@ -1,1588 +1,1733 @@
 {
   "info": {
-    "_postman_id": "df01aee6-de29-4e52-a21c-3db59d54e20e",
-    "name": "raizes-nordeste",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "_exporter_id": "40504057"
+    "name": "Raízes do Nordeste - API (Fluxo A)",
+    "description": "Coleção de testes da API Raízes do Nordeste (Fluxo A: Pedido → Pagamento mock → Atualização de status).\n\nComo executar:\n1. Suba a API com o banco recém-criado (migrations e seed aplicados automaticamente). Veja o README.\n2. Confira a variável de coleção `baseUrl` (padrão: http://localhost:8080).\n3. Rode a coleção inteira, na ordem, pelo Collection Runner do Postman ou pelo Newman:\n   npx newman run postman/raizes-nordeste.postman_collection.json\n\nOs tokens são obtidos na pasta 01 - Auth (usuários do seed, senha na variável `senhaSeed`) e guardados em variáveis de coleção.\nOs IDs de pedido e as chaves de idempotência são gerados durante a execução, então a coleção pode ser rodada mais de uma vez no mesmo banco.\nTodas as respostas de erro são conferidas contra o formato padrão (error, message, details, timestamp, path).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "auth": {
+    "type": "noauth"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Verificação aplicada a todas as requisições: erro sempre no formato padrão",
+          "if (pm.response.code >= 400) {",
+          "    pm.test('Erro no formato padrão (error, message, details, timestamp, path)', () => {",
+          "        pm.expect(pm.response.json()).to.include.all.keys('error', 'message', 'details', 'timestamp', 'path');",
+          "    });",
+          "}"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "senhaSeed",
+      "value": "Senha@123"
+    },
+    {
+      "key": "tokenInvalido",
+      "value": "token.invalido.123"
+    },
+    {
+      "key": "tokenCliente",
+      "value": ""
+    },
+    {
+      "key": "tokenGerente",
+      "value": ""
+    },
+    {
+      "key": "tokenCozinha",
+      "value": ""
+    },
+    {
+      "key": "tokenAtendente",
+      "value": ""
+    },
+    {
+      "key": "tokenOutroCliente",
+      "value": ""
+    },
+    {
+      "key": "emailNovo",
+      "value": ""
+    },
+    {
+      "key": "emailIntruso",
+      "value": ""
+    },
+    {
+      "key": "saldoAntes",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    },
+    {
+      "key": "pedidoCancelarId",
+      "value": ""
+    },
+    {
+      "key": "pagamentoId",
+      "value": ""
+    },
+    {
+      "key": "chaveRecusa",
+      "value": ""
+    },
+    {
+      "key": "chaveTimeout",
+      "value": ""
+    },
+    {
+      "key": "chaveAprovada",
+      "value": ""
+    },
+    {
+      "key": "chaveDuplicada",
+      "value": ""
+    },
+    {
+      "key": "chaveCancelado",
+      "value": ""
+    }
+  ],
   "item": [
     {
-      "name": "Login",
+      "name": "01 - Auth",
       "item": [
         {
-          "name": "T02 - body-vazio",
+          "name": "T01 - Login válido (cliente do seed)",
           "request": {
-            "auth": {
-              "type": "noauth"
-            },
             "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
-            },
+            ],
             "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "auth",
                 "login"
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente@raizes.com\",\n  \"senha\": \"{{senhaSeed}}\"\n}"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T01 - login-teste-sucesso",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();",
-                  "pm.environment.set(\"token\", json.accessToken);"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Devolve accessToken do tipo Bearer', () => {",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.tokenType).to.eql('Bearer');",
+                  "});",
+                  "pm.collectionVariables.set('tokenCliente', body.accessToken);"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "T02 - Login válido (gerente do seed)",
           "request": {
-            "auth": {
-              "type": "noauth"
-            },
             "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"email\": \"maria_teste@exemplo.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
               }
-            },
+            ],
             "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "auth",
                 "login"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T03 - senha-invalida",
-          "request": {
+            },
             "auth": {
               "type": "noauth"
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"mariaoliv@exemplo.com\",\r\n  \"senha\": \"Senha@13\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"email\": \"gerente@raizes.com\",\n  \"senha\": \"{{senhaSeed}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Devolve accessToken do tipo Bearer', () => {",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.tokenType).to.eql('Bearer');",
+                  "});",
+                  "pm.collectionVariables.set('tokenGerente', body.accessToken);"
+                ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "T03 - Login válido (cozinha do seed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "auth",
                 "login"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T04 - email-invalido",
-          "request": {
+            },
             "auth": {
               "type": "noauth"
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"mar@exemplo.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"email\": \"cozinha@raizes.com\",\n  \"senha\": \"{{senhaSeed}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Devolve accessToken do tipo Bearer', () => {",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.tokenType).to.eql('Bearer');",
+                  "});",
+                  "pm.collectionVariables.set('tokenCozinha', body.accessToken);"
+                ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "T04 - Login válido (atendente do seed)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "auth",
                 "login"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T05 - me-sem-token",
-          "request": {
+            },
             "auth": {
               "type": "noauth"
             },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"atendente@raizes.com\",\n  \"senha\": \"{{senhaSeed}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Devolve accessToken do tipo Bearer', () => {",
+                  "    pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "    pm.expect(body.tokenType).to.eql('Bearer');",
+                  "});",
+                  "pm.collectionVariables.set('tokenAtendente', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T05 - Login com senha errada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente@raizes.com\",\n  \"senha\": \"SenhaErrada1\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error = CREDENCIAIS_INVALIDAS', () => pm.expect(pm.response.json().error).to.eql('CREDENCIAIS_INVALIDAS'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T06 - Login com e-mail em formato inválido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"cliente-sem-arroba\",\n  \"senha\": \"{{senhaSeed}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = VALIDACAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('VALIDACAO_INVALIDA'));",
+                  "pm.test('Aponta o campo email', () => pm.expect(pm.response.json().details.map(d => d.field)).to.include('email'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T07 - Acesso sem token",
+          "request": {
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "http://localhost:8080/usuarios/me",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error = NAO_AUTENTICADO', () => pm.expect(pm.response.json().error).to.eql('NAO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T08 - Acesso com token inválido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenInvalido}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('error = NAO_AUTENTICADO', () => pm.expect(pm.response.json().error).to.eql('NAO_AUTENTICADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T09 - Dados do usuário logado sem expor a senha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
               "path": [
                 "usuarios",
                 "me"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T06 - me-com-token",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0hs5}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
-            },
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "http://localhost:8080/usuarios/me",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios",
-                "me"
-              ]
             }
           },
-          "response": []
-        },
-        {
-          "name": "T07 - login-sucesso-gerente",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();",
-                  "pm.environment.set(\"token\", json.accessToken);"
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Perfil CLIENTE', () => pm.expect(body.perfil).to.eql('CLIENTE'));",
+                  "pm.test('Resposta não contém senha nem hash', () => {",
+                  "    pm.expect(body).to.not.have.property('senha');",
+                  "    pm.expect(body).to.not.have.property('senhaHash');",
+                  "});"
                 ]
               }
             }
-          ],
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Cadastro e LGPD",
+      "item": [
+        {
+          "name": "T10 - Cadastro válido com consentimento LGPD",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0pvy}}",
-                  "type": "string"
-                }
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
               ]
             },
-            "method": "POST",
-            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"gerente@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "auth",
-                "login"
-              ]
+              "raw": "{\n  \"nome\": \"Maria Teste\",\n  \"email\": \"{{emailNovo}}\",\n  \"senha\": \"Senha@123\",\n  \"consentimentoLgpd\": true\n}"
             }
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// e-mail único a cada execução, para a coleção poder rodar mais de uma vez",
+                  "pm.collectionVariables.set('emailNovo', 'maria.' + Date.now() + '@teste.com');"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Cliente criado com perfil CLIENTE e consentimento registrado', () => {",
+                  "    pm.expect(body.perfil).to.eql('CLIENTE');",
+                  "    pm.expect(body.consentimentoLgpd).to.eql(true);",
+                  "});",
+                  "pm.test('Resposta não contém senha', () => pm.expect(body).to.not.have.property('senha'));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "T08 - login-sucesso-cliente",
+          "name": "T11 - Cadastro com e-mail já cadastrado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Maria Teste\",\n  \"email\": \"{{emailNovo}}\",\n  \"senha\": \"Senha@123\",\n  \"consentimentoLgpd\": true\n}"
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();",
-                  "pm.environment.set(\"token\", json.accessToken);"
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = EMAIL_JA_CADASTRADO', () => pm.expect(pm.response.json().error).to.eql('EMAIL_JA_CADASTRADO'));"
                 ]
               }
             }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0ru8}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"email\": \"cliente@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "auth",
-                "login"
-              ]
-            }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "T09 - login-sucesso-cozinha",
+          "name": "T12 - Cadastro sem o campo obrigatório nome",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_00vp}}",
-                  "type": "string"
-                }
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
               ]
             },
-            "method": "POST",
-            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"cozinha@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "auth",
-                "login"
-              ]
+              "raw": "{\n  \"email\": \"sem.nome@teste.com\",\n  \"senha\": \"Senha@123\",\n  \"consentimentoLgpd\": true\n}"
             }
           },
-          "response": []
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = VALIDACAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('VALIDACAO_INVALIDA'));",
+                  "pm.test('Aponta o campo nome', () => pm.expect(pm.response.json().details.map(d => d.field)).to.include('nome'));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "T10 - login-sucesso-atendente",
+          "name": "T13 - Cadastro tentando se registrar como GERENTE",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_05a5}}",
-                  "type": "string"
-                }
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios"
               ]
             },
-            "method": "POST",
-            "header": [],
+            "auth": {
+              "type": "noauth"
+            },
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"email\": \"atendente@raizes.com\",\r\n  \"senha\": \"Senha@123\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"nome\": \"Intruso\",\n  \"email\": \"{{emailIntruso}}\",\n  \"senha\": \"Senha@123\",\n  \"consentimentoLgpd\": false,\n  \"perfil\": \"GERENTE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('emailIntruso', 'intruso.' + Date.now() + '@teste.com');"
+                ]
               }
             },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Perfil enviado no corpo é ignorado: conta nasce como CLIENTE', () => pm.expect(pm.response.json().perfil).to.eql('CLIENTE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T14 - Login do cliente recém-cadastrado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/auth/login",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "auth",
                 "login"
               ]
+            },
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{emailNovo}}\",\n  \"senha\": \"Senha@123\"\n}"
             }
           },
-          "response": []
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('tokenOutroCliente', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Cadastro",
+      "name": "03 - Unidades, cardápio e estoque",
       "item": [
         {
-          "name": "T01 - Cadastro válido",
+          "name": "T15 - Listar unidades com paginação",
           "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"nome\": \"Maria Teste\",\r\n  \"email\": \"maria_teste@exemplo.com\",\r\n  \"senha\": \"Senha@123\",\r\n  \"consentimentoLgpd\": true\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/usuarios",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T02 - Cadastro email duplicado",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"nome\": \"Maria Teste\",\r\n  \"email\": \"maria_teste@exemplo.com\",\r\n  \"senha\": \"Senha@123\",\r\n  \"consentimentoLgpd\": true\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/usuarios",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T03 - Cadastro email inválido",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"nome\": \"Maria Teste\",\r\n  \"email\": \"testeexemplo.com\",\r\n  \"senha\": \"Senha@123\",\r\n  \"consentimentoLgpd\": true\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/usuarios",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T04 - Cadastro nome inválido",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"nome\": \"\",\r\n  \"email\": \"mariaoliv@exemplo.com\",\r\n  \"senha\": \"Senha@123\",\r\n  \"consentimentoLgpd\": true\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/usuarios",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T05 - Cadastro senha inválida",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"nome\": \"Maria Teste\",\r\n  \"email\": \"maria_teste@exemplo.com\",\r\n  \"senha\": \"Se\",\r\n  \"consentimentoLgpd\": true\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/usuarios",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T06 - Cadastro boby vazio",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/usuarios",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "usuarios"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Unidades",
-      "item": [
-        {
-          "name": "T01 - unidades-sucesso",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0qmn}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
-              "raw": "http://localhost:8080/unidades",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/unidades?page=1&limit=10",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "unidades"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T02 - cardapio-1-sucesso",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0qmn}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Resposta paginada com as 3 unidades do seed', () => {",
+                  "    pm.expect(body.page).to.eql(1);",
+                  "    pm.expect(body.itens.length).to.be.at.least(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T16 - Cardápio da unidade 1",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
-              "raw": "http://localhost:8080/unidades/1/cardapio",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/unidades/1/cardapio",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "unidades",
                 "1",
                 "cardapio"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T05 - cardapio-erro",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0qmn}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Cardápio com produtos e quantidade disponível', () => {",
+                  "    const itens = pm.response.json().itens;",
+                  "    pm.expect(itens.length).to.be.above(0);",
+                  "    pm.expect(itens[0]).to.have.property('disponivel');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T17 - Cardápio de unidade inexistente",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
-              "raw": "http://localhost:8080/unidades/99/cardapio",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/unidades/9999/cardapio",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "unidades",
-                "99",
+                "9999",
                 "cardapio"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T06 - acesso-gerente-estoque-sucesso",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0t51}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = RECURSO_NAO_ENCONTRADO', () => pm.expect(pm.response.json().error).to.eql('RECURSO_NAO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T18 - Consultar estoque da unidade 1 (gerente)",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/unidades/1/estoque",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "unidades",
                 "1",
                 "estoque"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T03 - cardapio-2-sucesso",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0qmn}}",
+                  "value": "{{tokenGerente}}",
                   "type": "string"
                 }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/2/cardapio",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "2",
-                "cardapio"
               ]
             }
           },
-          "response": []
-        },
-        {
-          "name": "T04 - cardapio-3-sucesso",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0qmn}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/3/cardapio",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "3",
-                "cardapio"
-              ]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const item = pm.response.json().find(e => e.produtoId === 1);",
+                  "pm.test('Estoque traz saldo físico, reservado e disponível', () => pm.expect(item).to.include.keys('saldoFisico', 'reservado', 'disponivel'));",
+                  "pm.collectionVariables.set('saldoAntes', item.saldoFisico);"
+                ]
+              }
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "T07 - acesso-cliente-estoque-negado",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
+          "name": "T19 - Cliente tentando consultar estoque",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0u48}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
             "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/unidades/1/estoque",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "unidades",
                 "1",
                 "estoque"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T08 - unidades-sem-token",
-          "protocolProfileBehavior": {
-            "disableBodyPruning": true
-          },
-          "request": {
+            },
             "auth": {
-              "type": "noauth"
-            },
-            "method": "GET",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": ""
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades"
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
               ]
             }
           },
-          "response": []
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error = ACESSO_NEGADO', () => pm.expect(pm.response.json().error).to.eql('ACESSO_NEGADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T20 - Entrada de 5 unidades no estoque (gerente)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/1/estoque/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"quantidade\": 5,\n  \"motivo\": \"Reposição de estoque\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Saldo físico aumentou 5 unidades', () => {",
+                  "    const antes = Number(pm.collectionVariables.get('saldoAntes'));",
+                  "    pm.expect(pm.response.json().saldoFisico).to.eql(antes + 5);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T21 - Saída maior que o saldo disponível",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/1/estoque/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"SAIDA\",\n  \"quantidade\": 100000,\n  \"motivo\": \"Teste de saída inválida\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = ESTOQUE_INSUFICIENTE', () => pm.expect(pm.response.json().error).to.eql('ESTOQUE_INSUFICIENTE'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T22 - Ajuste de estoque com quantidade zero",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/1/estoque/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"quantidade\": 0,\n  \"motivo\": \"Teste\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = VALIDACAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('VALIDACAO_INVALIDA'));",
+                  "pm.test('Aponta o campo quantidade', () => pm.expect(pm.response.json().details.map(d => d.field)).to.include('quantidade'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T23 - Cliente tentando ajustar estoque",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/1/estoque/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "1",
+                "estoque",
+                "1"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"quantidade\": 5,\n  \"motivo\": \"Teste\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error = ACESSO_NEGADO', () => pm.expect(pm.response.json().error).to.eql('ACESSO_NEGADO'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
     {
-      "name": "Pedidos",
+      "name": "04 - Pedidos",
       "item": [
         {
-          "name": "T01 - Pedido-sucesso",
+          "name": "T24 - Criar pedido válido pelo TOTEM",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 2\n    },\n    {\n      \"produtoId\": 6,\n      \"quantidade\": 1\n    }\n  ]\n}"
+            }
+          },
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();",
-                  "pm.environment.set(\"token\", json.accessToken);"
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Pedido aguardando pagamento, com canal e total calculado', () => {",
+                  "    pm.expect(body.status).to.eql('AGUARDANDO_PAGAMENTO');",
+                  "    pm.expect(body.canalPedido).to.eql('TOTEM');",
+                  "    pm.expect(body.itens).to.have.lengthOf(2);",
+                  "    pm.expect(body.total).to.eql(29.5);",
+                  "});",
+                  "pm.collectionVariables.set('pedidoId', body.pedidoId);"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "T25 - Criar pedido sem canalPedido",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 2, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
+              "raw": "{\n  \"unidadeId\": 1,\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 1\n    }\n  ]\n}"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T02 - Pedido-estoque-insuficiente",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();",
-                  "pm.environment.set(\"token\", json.accessToken);"
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = VALIDACAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('VALIDACAO_INVALIDA'));",
+                  "pm.test('Aponta o campo canalPedido', () => pm.expect(pm.response.json().details.map(d => d.field)).to.include('canalPedido'));"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "T26 - Criar pedido com canalPedido inválido",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 3, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 20 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"DELIVERY\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 1\n    }\n  ]\n}"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T03 - Pedido-produto-indisponivel",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const json = pm.response.json();",
-                  "pm.environment.set(\"token\", json.accessToken);"
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = REQUISICAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('REQUISICAO_INVALIDA'));"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "T27 - Criar pedido com quantidade negativa",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 1, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 20, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"APP\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": -1\n    }\n  ]\n}"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T04 - Pedido-estoque-ok",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().pedidoId);"
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = VALIDACAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('VALIDACAO_INVALIDA'));",
+                  "pm.test('Aponta itens[0].quantidade', () => pm.expect(pm.response.json().details.map(d => d.field)).to.include('itens[0].quantidade'));"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "T28 - Criar pedido em unidade inexistente",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 2, \r\n    \"canalPedido\": \"TOTEM\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
+              "raw": "{\n  \"unidadeId\": 9999,\n  \"canalPedido\": \"APP\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 1\n    }\n  ]\n}"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T05 - produto-unidade-nao-encontrada",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().pedidoId);"
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = RECURSO_NAO_ENCONTRADO', () => pm.expect(pm.response.json().error).to.eql('RECURSO_NAO_ENCONTRADO'));"
                 ]
               }
             }
-          ],
+          ]
+        },
+        {
+          "name": "T29 - Criar pedido com produto inexistente",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 20, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 7, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"APP\",\n  \"itens\": [\n    {\n      \"produtoId\": 9999,\n      \"quantidade\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = RECURSO_NAO_ENCONTRADO', () => pm.expect(pm.response.json().error).to.eql('RECURSO_NAO_ENCONTRADO'));"
+                ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "T30 - Criar pedido com estoque insuficiente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "pedidos"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T06 - produto-indisponivel-unidade",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 1, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 5, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"unidadeId\": 3,\n  \"canalPedido\": \"BALCAO\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 5\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = ESTOQUE_INSUFICIENTE', () => pm.expect(pm.response.json().error).to.eql('ESTOQUE_INSUFICIENTE'));",
+                  "pm.test('Detalha o item sem saldo', () => pm.expect(pm.response.json().details).to.have.lengthOf(1));"
+                ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "T31 - Criar pedido com produto não ofertado na unidade",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "pedidos"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T07 - produto-inexistente",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 1, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 999, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"unidadeId\": 2,\n  \"canalPedido\": \"APP\",\n  \"itens\": [\n    {\n      \"produtoId\": 7,\n      \"quantidade\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = PRODUTO_INDISPONIVEL', () => pm.expect(pm.response.json().error).to.eql('PRODUTO_INDISPONIVEL'));"
+                ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "name": "T32 - Cozinha tentando criar pedido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "pedidos"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T08 - unidade-inexistente",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCozinha}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "POST",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 999, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"TOTEM\",\n  \"itens\": [\n    {\n      \"produtoId\": 1,\n      \"quantidade\": 2\n    },\n    {\n      \"produtoId\": 6,\n      \"quantidade\": 1\n    }\n  ]\n}"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T09 - canal-pedido-ausente",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 999, \r\n    \"canalPedido\": \" \", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error = ACESSO_NEGADO', () => pm.expect(pm.response.json().error).to.eql('ACESSO_NEGADO'));"
+                ]
               }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
             }
-          },
-          "response": []
+          ]
         },
         {
-          "name": "T10 - canal-pedido-invalido",
+          "name": "T33 - Buscar pedido criado (dono)",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 999, \r\n    \"canalPedido\": \"XYZ\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T11 - pedido-sem-token",
-          "request": {
-            "auth": {
-              "type": "noauth"
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 1, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T12 - pedido-negado-perfil-cozinha",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0spx}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"unidadeId\": 1, \r\n    \"canalPedido\": \"APP\", \r\n    \"itens\": [{ \r\n        \"produtoId\": 1, \r\n        \"quantidade\": 1 \r\n    }] \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T13 - listar-pedido-id",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
-              "raw": "http://localhost:8080/pedidos/12",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "pedidos",
-                "12"
+                "{{pedidoId}}"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T14 - listar-total-pedido-gerente",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Mesmo pedido, aguardando pagamento', () => {",
+                  "    pm.expect(pm.response.json().pedidoId).to.eql(Number(pm.collectionVariables.get('pedidoId')));",
+                  "    pm.expect(pm.response.json().status).to.eql('AGUARDANDO_PAGAMENTO');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T34 - Outro cliente tentando ver o pedido",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
-              "raw": "http://localhost:8080/pedidos",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
-                "pedidos"
+                "pedidos",
+                "{{pedidoId}}"
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T15 - listar-pedido-filtro-canalPedido",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_185t}}",
+                  "value": "{{tokenOutroCliente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = RECURSO_NAO_ENCONTRADO', () => pm.expect(pm.response.json().error).to.eql('RECURSO_NAO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T35 - Listar pedidos filtrando por canal TOTEM",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
-              "raw": "http://localhost:8080/pedidos?canalPedido=APP",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos?canalPedido=TOTEM&page=1&limit=10",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "pedidos"
               ],
               "query": [
                 {
                   "key": "canalPedido",
-                  "value": "APP"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T16 - listar-pedido-filtro-status",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0nss}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "GET",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos?&status=CONFIRMADO",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos"
-              ],
-              "query": [
-                {
-                  "key": "",
-                  "value": ""
+                  "value": "TOTEM"
                 },
                 {
-                  "key": "status",
-                  "value": "CONFIRMADO"
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
                 }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T17 - listar-pedido-filtro-invalido",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0nss}}",
+                  "value": "{{tokenGerente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "const itens = pm.response.json().itens;",
+                  "pm.test('Todos os pedidos retornados são do canal TOTEM', () => {",
+                  "    pm.expect(itens.length).to.be.above(0);",
+                  "    itens.forEach(p => pm.expect(p.canalPedido).to.eql('TOTEM'));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T36 - Filtro com canal inválido",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
-              "raw": "http://localhost:8080/pedidos?canalPedido=XYZ",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pedidos?canalPedido=XYZ",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
               "path": [
                 "pedidos"
               ],
@@ -1592,820 +1737,1007 @@
                   "value": "XYZ"
                 }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T18 - cozinha-alterar-EM-PREPARO",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI3IiwiZXhwIjoxNzk3MzA4NDQ0LCJpYXQiOjE3OTczMDQ4NDQsInBlcmZpbCI6IkNPWklOSEEifQ.HTWTiubUE30Vdtka8jdE2jHqNPueQJEl6PSGkctPBAs",
+                  "value": "{{tokenGerente}}",
                   "type": "string"
                 }
               ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "6",
-                "status"
-              ]
             }
           },
-          "response": []
-        },
-        {
-          "name": "T19 - alterar-EM-PREPARO-PRONTO-falha",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"PRONTO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/5/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "5",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T20 - alterar-STATUS-falha",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_18lw}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/7/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "7",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T21-cozinha-alterar-PRONTO",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_18lw}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"PRONTO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "6",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T22-cozinha-alterar-RETIRADO-negado",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_18lw}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "6",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T23 - acesso-negado-cliente",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0sry}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"EM_PREPARO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "6",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T24-ATENDENTE-alterar-RETIRADO-sucesso",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0idj}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": " {\r\n    \"status\": \"RETIRADO\"\r\n }",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/6/status",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "6",
-                "status"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T25 - pedido-cancelado",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "eyJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJyYWl6ZXMtZG8tbm9yZGVzdGUiLCJzdWIiOiI4IiwiZXhwIjoxNzk3MzkwODE3LCJpYXQiOjE3OTczODcyMTcsInBlcmZpbCI6IkdFUkVOVEUifQ.zY9uPAdt8Rerc0-zT_jaimTblBGn_GdURBBvZI7cJBA",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pedidos/7/cancelamento",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pedidos",
-                "7",
-                "cancelamento"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Pagamentos",
-      "item": [
-        {
-          "name": "T03-pagamento-recusado",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().pedidoId);"
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = VALIDACAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('VALIDACAO_INVALIDA'));",
+                  "pm.test('Aponta o parâmetro canalPedido', () => pm.expect(pm.response.json().details[0].field).to.eql('canalPedido'));"
                 ]
               }
             }
-          ],
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": {{pedidoId}}, \r\n    \"chaveIdempotencia\": \"003\",\r\n    \"simulacao\": \"RECUSAR\" \r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pagamentos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pagamentos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T01-pagamento-confirmado",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 12, \r\n    \"chaveIdempotencia\": \"004\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pagamentos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pagamentos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T02-pagamento-duplicado",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_185t}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 12, \r\n    \"chaveIdempotencia\": \"004\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pagamentos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pagamentos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T04-chave-em-uso",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0nss}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 7, \r\n    \"chaveIdempotencia\": \"k6\",\r\n    \"simulacao\": \"TIMEOUT\"\r\n\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pagamentos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pagamentos"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T05-timeout",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0nss}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{ \r\n    \"pedidoId\": 7, \r\n    \"chaveIdempotencia\": \"k7\",\r\n    \"simulacao\": \"TIMEOUT\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/pagamentos",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "pagamentos"
-              ]
-            }
-          },
-          "response": []
+          ]
         }
       ]
     },
     {
-      "name": "Estoque",
+      "name": "05 - Pagamento (mock)",
       "item": [
         {
-          "name": "T01-reposicao-sucesso",
+          "name": "T37 - Pagamento recusado pelo gateway",
           "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagamentos"
+              ]
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_043x}}",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "PATCH",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"Reposição\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque/4",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "1",
-                "estoque",
-                "4"
-              ]
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"chaveIdempotencia\": \"{{chaveRecusa}}\",\n  \"simulacao\": \"RECUSAR\"\n}"
             }
           },
-          "response": []
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('chaveRecusa', 'chaveRecusa-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));",
+                  "pm.test('error = PAGAMENTO_RECUSADO', () => pm.expect(pm.response.json().error).to.eql('PAGAMENTO_RECUSADO'));"
+                ]
+              }
+            }
+          ]
         },
         {
-          "name": "T02-reposicao-motivo-vazio",
+          "name": "T38 - Pedido continua aguardando pagamento após a recusa",
           "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_043x}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque/1",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "1",
-                "estoque",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T03-id-inexistente",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0oke}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"Reposição\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque/10",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "1",
-                "estoque",
-                "10"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T04-acesso-negado-cliente",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0rr8}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"tipo\":\"ENTRADA\",\r\n    \"quantidade\":10,\r\n    \"motivo\":\"Reposição\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque/1",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "1",
-                "estoque",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T05-estoque-insuficiente",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_00vp}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PATCH",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"tipo\":\"SAIDA\",\r\n    \"quantidade\":50,\r\n    \"motivo\":\"Reposição\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/unidades/1/estoque/1",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "unidades",
-                "1",
-                "estoque",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Auditoria",
-      "item": [
-        {
-          "name": "T01-listar-auditoria",
-          "request": {
-            "auth": {
-              "type": "bearer",
-              "bearer": [
-                {
-                  "key": "token",
-                  "value": "{{json_web_token_0azz}}",
-                  "type": "string"
-                }
-              ]
-            },
             "method": "GET",
             "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status AGUARDANDO_PAGAMENTO', () => pm.expect(pm.response.json().status).to.eql('AGUARDANDO_PAGAMENTO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T39 - Gateway sem resposta (timeout)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagamentos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
             "body": {
               "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"chaveIdempotencia\": \"{{chaveTimeout}}\",\n  \"simulacao\": \"TIMEOUT\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('chaveTimeout', 'chaveTimeout-' + Date.now());"
+                ]
               }
             },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 504', () => pm.response.to.have.status(504));",
+                  "pm.test('error = GATEWAY_TIMEOUT', () => pm.expect(pm.response.json().error).to.eql('GATEWAY_TIMEOUT'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T40 - Pagamento aprovado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": {
-              "raw": "http://localhost:8080/auditoria",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/pagamentos",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
+              "path": [
+                "pagamentos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"chaveIdempotencia\": \"{{chaveAprovada}}\",\n  \"simulacao\": \"APROVAR\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('chaveAprovada', 'chaveAprovada-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Pagamento APROVADO e pedido CONFIRMADO', () => {",
+                  "    pm.expect(body.status).to.eql('APROVADO');",
+                  "    pm.expect(body.statusPedido).to.eql('CONFIRMADO');",
+                  "    pm.expect(body.valor).to.eql(29.5);",
+                  "});",
+                  "pm.collectionVariables.set('pagamentoId', body.pagamentoId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T41 - Repetir a mesma chave de idempotência",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagamentos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"chaveIdempotencia\": \"{{chaveAprovada}}\",\n  \"simulacao\": \"APROVAR\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Devolve o mesmo pagamento, sem cobrar de novo', () => pm.expect(pm.response.json().pagamentoId).to.eql(Number(pm.collectionVariables.get('pagamentoId'))));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T42 - Novo pagamento para pedido já pago",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagamentos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoId}},\n  \"chaveIdempotencia\": \"{{chaveDuplicada}}\",\n  \"simulacao\": \"APROVAR\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('chaveDuplicada', 'chaveDuplicada-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = PAGAMENTO_JA_REALIZADO', () => pm.expect(pm.response.json().error).to.eql('PAGAMENTO_JA_REALIZADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T43 - Pedido confirmado após o pagamento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status CONFIRMADO', () => pm.expect(pm.response.json().status).to.eql('CONFIRMADO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Status do pedido",
+      "item": [
+        {
+          "name": "T44 - Cliente tentando alterar status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EM_PREPARO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error = ACESSO_NEGADO', () => pm.expect(pm.response.json().error).to.eql('ACESSO_NEGADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T45 - Pular etapa (CONFIRMADO para PRONTO)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PRONTO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = TRANSICAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('TRANSICAO_INVALIDA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T46 - Cozinha inicia o preparo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCozinha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"EM_PREPARO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status EM_PREPARO', () => pm.expect(pm.response.json().status).to.eql('EM_PREPARO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T47 - Cancelar pedido que já está em preparo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/cancelamento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "cancelamento"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = TRANSICAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('TRANSICAO_INVALIDA'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T48 - Cozinha marca como pronto",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCozinha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"PRONTO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status PRONTO', () => pm.expect(pm.response.json().status).to.eql('PRONTO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T49 - Cozinha tentando registrar a retirada",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCozinha}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RETIRADO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error = ACESSO_NEGADO', () => pm.expect(pm.response.json().error).to.eql('ACESSO_NEGADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T50 - Atendente registra a retirada no balcão",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "status"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenAtendente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RETIRADO\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status RETIRADO', () => pm.expect(pm.response.json().status).to.eql('RETIRADO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "07 - Cancelamento",
+      "item": [
+        {
+          "name": "T51 - Criar pedido para cancelar",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"unidadeId\": 1,\n  \"canalPedido\": \"APP\",\n  \"itens\": [\n    {\n      \"produtoId\": 3,\n      \"quantidade\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('pedidoCancelarId', pm.response.json().pedidoId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T52 - Cancelar pedido aguardando pagamento",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoCancelarId}}/cancelamento",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoCancelarId}}",
+                "cancelamento"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Status CANCELADO', () => pm.expect(pm.response.json().status).to.eql('CANCELADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T53 - Pagar pedido cancelado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pagamentos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pagamentos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pedidoId\": {{pedidoCancelarId}},\n  \"chaveIdempotencia\": \"{{chaveCancelado}}\",\n  \"simulacao\": \"APROVAR\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set('chaveCancelado', 'chaveCancelado-' + Date.now());"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('error = TRANSICAO_INVALIDA', () => pm.expect(pm.response.json().error).to.eql('TRANSICAO_INVALIDA'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "08 - Auditoria",
+      "item": [
+        {
+          "name": "T54 - Auditoria registra a criação do pedido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria?acao=CRIAR_PEDIDO&page=1&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
               "path": [
                 "auditoria"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "CRIAR_PEDIDO"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T02-listar-auditoria-cancelados",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0azz}}",
+                  "value": "{{tokenGerente}}",
                   "type": "string"
                 }
               ]
-            },
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Registro de CRIAR_PEDIDO gravado para o pedido testado', () => {",
+                  "    const id = Number(pm.collectionVariables.get('pedidoId'));",
+                  "    const registro = pm.response.json().itens.find(a => a.entidadeId === id);",
+                  "    pm.expect(registro, 'registro de auditoria').to.not.be.undefined;",
+                  "    pm.expect(registro.usuarioId).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T55 - Auditoria registra as mudanças de status",
+          "request": {
             "method": "GET",
             "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
-              }
-            },
             "url": {
-              "raw": "http://localhost:8080/auditoria?acao=CANCELAR_PEDIDO",
-              "protocol": "http",
+              "raw": "{{baseUrl}}/auditoria?acao=ALTERAR_STATUS&page=1&limit=100",
               "host": [
-                "localhost"
+                "{{baseUrl}}"
               ],
-              "port": "8080",
+              "path": [
+                "auditoria"
+              ],
+              "query": [
+                {
+                  "key": "acao",
+                  "value": "ALTERAR_STATUS"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Três mudanças de status do pedido testado (EM_PREPARO, PRONTO, RETIRADO)', () => {",
+                  "    const id = Number(pm.collectionVariables.get('pedidoId'));",
+                  "    const doPedido = pm.response.json().itens.filter(a => a.entidadeId === id);",
+                  "    pm.expect(doPedido).to.have.lengthOf(3);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T56 - Auditoria registra o cancelamento",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria?acao=CANCELAR_PEDIDO&page=1&limit=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
               "path": [
                 "auditoria"
               ],
@@ -2413,245 +2745,214 @@
                 {
                   "key": "acao",
                   "value": "CANCELAR_PEDIDO"
+                },
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "100"
                 }
               ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "T03-auditoria-cozinha-negado",
-          "request": {
+            },
             "auth": {
               "type": "bearer",
               "bearer": [
                 {
                   "key": "token",
-                  "value": "{{json_web_token_0rr8}}",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Registro de CANCELAR_PEDIDO gravado para o pedido testado', () => {",
+                  "    const id = Number(pm.collectionVariables.get('pedidoCancelarId'));",
+                  "    const registro = pm.response.json().itens.find(a => a.entidadeId === id);",
+                  "    pm.expect(registro, 'registro de auditoria').to.not.be.undefined;",
+                  "    pm.expect(registro.usuarioId).to.be.a('number');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T57 - Cozinha tentando consultar a auditoria",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auditoria"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCozinha}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('error = ACESSO_NEGADO', () => pm.expect(pm.response.json().error).to.eql('ACESSO_NEGADO'));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "09 - Erros gerais",
+      "item": [
+        {
+          "name": "T58 - Rota inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidoss",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidoss"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('error = RECURSO_NAO_ENCONTRADO', () => pm.expect(pm.response.json().error).to.eql('RECURSO_NAO_ENCONTRADO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T59 - Método HTTP não suportado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenGerente}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('error = METODO_NAO_PERMITIDO', () => pm.expect(pm.response.json().error).to.eql('METODO_NAO_PERMITIDO'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "T60 - Corpo enviado em texto, não em JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tokenCliente}}",
                   "type": "string"
                 }
               ]
             },
-            "method": "GET",
-            "header": [],
             "body": {
               "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
-              }
-            },
-            "url": {
-              "raw": "http://localhost:8080/auditoria",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "auditoria"
-              ]
+              "raw": "unidadeId=1"
             }
           },
-          "response": []
-        },
-        {
-          "name": "T04-auditoria-acesso-negado-sem-token",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "",
-              "options": {
-                "raw": {
-                  "language": "text"
-                }
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status 415', () => pm.response.to.have.status(415));",
+                  "pm.test('error = FORMATO_NAO_SUPORTADO', () => pm.expect(pm.response.json().error).to.eql('FORMATO_NAO_SUPORTADO'));"
+                ]
               }
-            },
-            "url": {
-              "raw": "http://localhost:8080/auditoria",
-              "protocol": "http",
-              "host": [
-                "localhost"
-              ],
-              "port": "8080",
-              "path": [
-                "auditoria"
-              ]
             }
-          },
-          "response": []
+          ]
         }
       ]
-    }
-  ],
-  "event": [
-    {
-      "listen": "prerequest",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          ""
-        ]
-      }
-    },
-    {
-      "listen": "test",
-      "script": {
-        "type": "text/javascript",
-        "packages": {},
-        "requests": {},
-        "exec": [
-          ""
-        ]
-      }
-    }
-  ],
-  "variable": [
-    {
-      "key": "token",
-      "value": ""
-    },
-    {
-      "key": "json_web_token_0hs5",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0qmn",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0u48",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0t51",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0t5v",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0kak",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_088d",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_1djn",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0spx",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_1aua",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0ef5",
-      "secret": true
-    },
-    {
-      "key": "pedidoId",
-      "value": ""
-    },
-    {
-      "key": "json_web_token_02lj",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_07ii",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0nss",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_144r",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_05z1",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_06td",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0l3s",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_05a5",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_18lw",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0idj",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_00vp",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0sry",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0vb0",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0oke",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0rr8",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_17yz",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0ou6",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0ru8",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_09ep",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_185t",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_0pvy",
-      "secret": true
-    },
-    {
-      "key": "json_web_token_043x",
-      "secret": true
     }
   ]
 }
