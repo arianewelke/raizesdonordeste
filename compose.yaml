@@ -6,10 +6,12 @@ services:
     environment:
       MYSQL_DATABASE: raizes_nordeste
       MYSQL_ROOT_PASSWORD: ${RAIZES_DB_PASSWORD}
+    ports:
+      - "3307:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${RAIZES_DB_PASSWORD}"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${RAIZES_DB_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 10
