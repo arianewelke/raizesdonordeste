@@ -140,7 +140,7 @@ public class PedidoController {
 
     @Operation(
             summary = "Cancelar pedido",
-            description = "description = \"Cancela o pedido enquanto ele ainda não entrou em preparo (AGUARDANDO_PAGAMENTO ou CONFIRMADO). Aguardando pagamento: libera a reserva. Confirmado: devolve os itens ao estoque e registra estorno simulado na auditoria. Perfis: Cliente (só os próprios pedidos), Atendente e Gerente.\""
+            description = "Cancela o pedido enquanto ele ainda não entrou em preparo (AGUARDANDO_PAGAMENTO ou CONFIRMADO). Aguardando pagamento: libera a reserva. Confirmado: devolve os itens ao estoque e registra estorno simulado na auditoria. Perfis: Cliente (só os próprios pedidos), Atendente e Gerente."
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Pedido cancelado",

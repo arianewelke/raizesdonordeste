@@ -35,6 +35,7 @@ public class AuditoriaController {
             @ApiResponse(responseCode = "200", description = "Página de registros de auditoria")
     })
     @Erro401
+    @Erro403
     @GetMapping
     @PreAuthorize("hasRole('GERENTE')")
     public PaginaResponse<AuditoriaResponse> listar(
