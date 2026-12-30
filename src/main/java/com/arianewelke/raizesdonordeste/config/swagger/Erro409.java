@@ -13,12 +13,9 @@ import java.lang.annotation.Target;
 
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
-@ApiResponse(responseCode = "409", description = "Dados inválidos",
+@ApiResponse(responseCode = "409", description = "Conflito com uma regra de negócio ou com o estado atual do recurso",
         content = @Content(mediaType = "application/json",
                 schema = @Schema(implementation = ErroResponse.class),
-                examples = @ExampleObject(name = "Dados Invalidos", value = ExemplosErro.VALIDACAO)))
-
+                examples = @ExampleObject(name = "Transição inválida", value = ExemplosErro.TRANSICAO_INVALIDA)))
 public @interface Erro409 {
 }
-
-

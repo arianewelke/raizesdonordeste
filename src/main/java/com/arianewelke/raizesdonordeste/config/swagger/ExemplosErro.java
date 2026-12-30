@@ -29,8 +29,9 @@ public class ExemplosErro {
             {"error":"PAGAMENTO_JA_REALIZADO","message":"Este pedido já foi pago.","details":[],"timestamp":"2026-12-16T14:30:00Z","path":"/pagamentos"}
             """;
 
-    public static final String CONFLITO = """
-        {"error":"CONFLITO_RECURSO","message":"O recurso não pôde ser processado devido a um conflito com seu estado atual.","details":[{"field":"codigo","issue":"Já existe um registro cadastrado com este identificador."}],"timestamp":"2026-12-16T14:30:00Z","path":"/recurso"}
+    public static final String CANCELAMENTO_INVALIDO = """
+        {"error":"TRANSICAO_INVALIDA","message":"Pedido EM_PREPARO não pode ser cancelado.","details":[],"timestamp":"2026-12-16T14:30:00Z","path":"/pedidos/1/cancelamento"}
         """;
+
 
 }
