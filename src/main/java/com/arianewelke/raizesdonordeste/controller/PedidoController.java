@@ -66,9 +66,10 @@ public class PedidoController {
     })
     @Erro401
     @Erro403
+    @Erro422
     @GetMapping
     public PaginaResponse<PedidoResponse> listar(
-            @Parameter(description = "Canal do pedido", example = "PRESENCIAL")
+            @Parameter(description = "Canal do pedido", example = "TOTEM")
             @RequestParam(required = false) CanalPedido canalPedido,
 
             @Parameter(description = "Status do pedido", example = "AGUARDANDO_PAGAMENTO")
@@ -139,25 +140,17 @@ public class PedidoController {
 
     @Operation(
             summary = "Cancelar pedido",
-            description = "Solicita o cancelamento de um pedido, respeitando as regras de negócio e permissões. Perfis: Cliente, Atendente e Gerente."
+            description = "description = \"Cancela o pedido enquanto ele ainda não entrou em preparo (AGUARDANDO_PAGAMENTO ou CONFIRMADO). Aguardando pagamento: libera a reserva. Confirmado: devolve os itens ao estoque e registra estorno simulado na auditoria. Perfis: Cliente (só os próprios pedidos), Atendente e Gerente.\""
     )
     @ApiResponses({
             @ApiResponse(responseCode = "200", description = "Pedido cancelado",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = PedidoResponse.class),
                             examples = @ExampleObject(name = "PedidoCancelado", value = ExemplosPedido.CANCELADO))),
-            @ApiResponse(responseCode = "400", description = "Requisição malformada",
+            @ApiResponse(responseCode = "409", description = "Pedido em um status que não permite cancelamento (EM_PREPARO, PRONTO, RETIRADO ou CANCELADO)",
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = ErroResponse.class),
-                            examples = @ExampleObject(value = """
-                    {
-                      "error": "BAD_REQUEST",
-                      "message": "Formato da requisição inválido",
-                      "details": [],
-                      "timestamp": "2026-12-16T14:30:00Z",
-                      "path": "/pedidos"
-                    }
-                    """))),
+                            examples = @ExampleObject(value = ExemplosErro.CANCELAMENTO_INVALIDO))),
     })
     @Erro401
     @Erro403

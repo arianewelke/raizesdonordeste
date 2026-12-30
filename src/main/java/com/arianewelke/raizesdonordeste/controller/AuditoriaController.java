@@ -1,5 +1,6 @@
 package com.arianewelke.raizesdonordeste.controller;
 
+import com.arianewelke.raizesdonordeste.config.swagger.Erro401;
 import com.arianewelke.raizesdonordeste.config.swagger.Erro403;
 import com.arianewelke.raizesdonordeste.exception.ErroResponse;
 import com.arianewelke.raizesdonordeste.model.dto.AuditoriaResponse;
@@ -31,31 +32,9 @@ public class AuditoriaController {
     @Operation(summary = "Listar registros de auditoria",
                 description = "Lista, do mais recente ao mais antigo, as ações sensíveis registradas (criação, status e cancelamento de pedido, pagamentos e ajustes de estoque). Perfil: Gerente")
     @ApiResponses({
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Página de registros de auditoria",
-            content = @Content(
-            mediaType = "application/json",
-    schema = @Schema(implementation = ErroResponse.class),
-    examples = @ExampleObject(
-            name = "ValidacaoInvalida",
-            value = """
-                {
-                   "id": 2,
-                   "usuarioId": 7,
-                   "acao": "AJUSTE_ESTOQUE",
-                   "entidade": "ESTOQUE",
-                    "entidadeId": 1,
-                    "valorAntes": "saldoFisico=39",
-                    "valorDepois": "saldoFisico=49, tipo=ENTRADA, motivo=Reposição",
-                    "criadoEm": "2026-12-15T23:01:33"
-                }
-                """
-    )
-                    )
-                            )
-})
-    @Erro403
+            @ApiResponse(responseCode = "200", description = "Página de registros de auditoria")
+    })
+    @Erro401
     @GetMapping
     @PreAuthorize("hasRole('GERENTE')")
     public PaginaResponse<AuditoriaResponse> listar(
