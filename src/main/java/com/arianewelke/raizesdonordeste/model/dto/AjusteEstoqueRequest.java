@@ -14,7 +14,7 @@ public record AjusteEstoqueRequest(
 
         @Schema(example = "10")
         @NotNull(message = "A quantidade é obrigatória.")
-        @Min(value = 10, message = "A quantidade deve ser maior que zero.")
+        @Min(value = 1, message = "A quantidade deve ser maior que zero.")
         Integer quantidade,
 
         @Schema(example = "Reposição de estoque")
