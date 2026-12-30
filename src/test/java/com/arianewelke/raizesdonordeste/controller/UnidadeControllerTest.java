@@ -211,5 +211,52 @@ class UnidadeControllerTest {
 
         verifyNoInteractions(estoqueService);
     }
+
+    @Test
+    void deveAceitarAjusteDeEstoqueComQuantidadeUm() throws Exception {
+        when(estoqueService.ajustar(eq(1L), eq(10L), any(AjusteEstoqueRequest.class), eq(5L)))
+                .thenReturn(new EstoqueResponse(10L, "Tapioca", 29, 0, 29, true));
+
+        mockMvc.perform(patch("/unidades/1/estoque/10")
+                        .with(jwt().jwt(jwt -> jwt.subject("5"))
+                                .authorities(gerente()))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                            {
+                              "tipo": "SAIDA",
+                              "quantidade": 1,
+                              "motivo": "Perda"
+                            }
+                            """))
+                .andExpect(status().isOk());
+
+        verify(estoqueService).ajustar(eq(1L), eq(10L), any(AjusteEstoqueRequest.class), eq(5L));
+    }
+
+    @Test
+    void deveRetornar404EmJsonParaRotaInexistente() throws Exception {
+        mockMvc.perform(get("/unidadess").with(jwt().authorities(gerente())))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.error").value("RECURSO_NAO_ENCONTRADO"));
+    }
+
+    @Test
+    void deveRetornar405EmJsonParaMetodoNaoSuportado() throws Exception {
+        mockMvc.perform(delete("/unidades").with(jwt().authorities(gerente())))
+                .andExpect(status().isMethodNotAllowed())
+                .andExpect(jsonPath("$.error").value("METODO_NAO_PERMITIDO"));
+    }
+
+    @Test
+    void deveRetornar415EmJsonParaCorpoQueNaoEJson() throws Exception {
+        mockMvc.perform(patch("/unidades/1/estoque/10")
+                        .with(jwt().jwt(jwt -> jwt.subject("5")).authorities(gerente()))
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .content("quantidade=1"))
+                .andExpect(status().isUnsupportedMediaType())
+                .andExpect(jsonPath("$.error").value("FORMATO_NAO_SUPORTADO"));
+
+        verifyNoInteractions(estoqueService);
+    }
 }
 
