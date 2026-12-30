@@ -1,6 +1,7 @@
 package com.arianewelke.raizesdonordeste.entity;
 
-public enum StatusPedido { AGUARDANDO_PAGAMENTO, CONFIRMADO, EM_PREPARO, PRONTO, RETIRADO, CANCELADO;
+public enum StatusPedido {
+    AGUARDANDO_PAGAMENTO, CONFIRMADO, EM_PREPARO, PRONTO, RETIRADO, CANCELADO;
 
     public StatusPedido proximo() {
         return switch (this) {
@@ -12,6 +13,6 @@ public enum StatusPedido { AGUARDANDO_PAGAMENTO, CONFIRMADO, EM_PREPARO, PRONTO,
     }
 
     public boolean podeCancelar() {
-        return this != RETIRADO && this != CANCELADO;
+        return this == AGUARDANDO_PAGAMENTO || this == CONFIRMADO;
     }
 }
